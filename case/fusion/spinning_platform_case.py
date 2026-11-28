@@ -67,16 +67,20 @@ PARAMS = [
     ('top_in_z', 'pcb_top_z + batt_h + 1.4 mm', 'underside of the top'),
     ('top_z', 'top_in_z + top_t', 'top surface'),
     # bearing + platform
-    ('bearing_h', '8', 'lazy-susan thickness (TODO confirm)'),
-    ('bearing_sq', '72', 'lazy-susan square size'),
-    ('bearing_bot_hole', '31.5', 'bottom plate holes at (±, ±) (TODO)'),
-    ('bearing_top_hole', '24', 'top plate holes at (±,0) and (0,±) (TODO)'),
+    # 3 inch lazy susan (measured): two identical 76 mm plates at 45° to each other, each with
+    # 4 mm holes 66 mm apart in the corners. Bottom plate square to the case.
+    ('bearing_h', '9.3', 'lazy-susan thickness (measured)'),
+    ('bearing_sq', '76', 'plate size (measured)'),
+    ('bearing_bore', '32.4', 'centre hole (measured)'),
+    ('bearing_hole_pitch', '66', '4 mm corner holes, centre to centre along a side'),
+    ('bearing_bot_hole', 'bearing_hole_pitch/2', 'bottom plate holes at (±, ±)'),
+    ('bearing_top_hole', 'bearing_hole_pitch/2 * sqrt(2)', 'top plate (45° turned) holes at (±,0) and (0,±)'),
     ('pilot_depth', '3', 'blind M3 pilots in the top'),
-    ('platform_d', '112', 'covers the bearing corner sweep'),
+    ('platform_d', '114', 'covers the bearing corner sweep (107.5) + 3 mm'),
     ('platform_t', '4', ''),
     ('platform_z', 'top_z + bearing_h', ''),
     ('hub_d', '12', ''),
-    ('peg_d', '3', 'drive pins into the bearing top plate holes (TODO hole size - 0.4)'),
+    ('peg_d', '3.6', 'drive pins into the 4 mm top plate holes'),
     ('peg_h', '1.5', ''),
     ('collar_id', '14', 'raised ring around the shaft hole (separate part, glued in)'),
     ('collar_od', '18', ''),
@@ -666,15 +670,24 @@ def build_reference(c):
     box('Load cell', 'cell_bot_z', 'x', 'cell_x0', 'cell_x0 + cell_l', 'y', 'cell_y - cell_w/2', 'cell_y + cell_w/2', 'cell_h')
     box('21700 holder', 'pcb_top_z', 'x', '-43 mm', '40 mm', 'y', '-48.5 mm', '-23.5 mm', 'batt_h')
     cyl('Motor', 'top_in_z - motor_body_h', {'x': '0', 'y': 'motor_off'}, 'motor_body_d', 'motor_body_h')
-    bearing = box('Bearing', 'top_z', 'x', '-bearing_sq/2', 'bearing_sq/2', 'y', '-bearing_sq/2', 'bearing_sq/2', 'bearing_h')
-    s = Sk(c, comp, plane(c, comp, 'xy', 'top_z'), 'Bearing bore')
-    s.circle({'x': '0', 'y': '0'}, '45 mm')
-    extrude(comp, s, s.profiles(), 'bearing_h', '+z', OP.CutFeatureOperation, bearing, 'Bearing bore')
+    # bearing: bottom plate square to the case, top plate turned 45° (each half the thickness)
+    bot = box('Bearing', 'top_z', 'x', '-bearing_sq/2', 'bearing_sq/2', 'y', '-bearing_sq/2', 'bearing_sq/2', 'bearing_h/2')
+    s = Sk(c, comp, plane(c, comp, 'xy', 'top_z + bearing_h/2'), 'Bearing top plate')
+    a = 'bearing_sq/2 * sqrt(2)'
+    pts = [{'x': a, 'y': '0'}, {'x': '0', 'y': a}, {'x': f'-({a})', 'y': '0'}, {'x': '0', 'y': f'-({a})'}]
+    for i in range(4):
+        s.line(pts[i], pts[(i + 1) % 4])
+    top_pl = extrude(comp, s, s.profiles(), 'bearing_h/2', '+z', OP.NewBodyFeatureOperation, name='Bearing top plate').bodies.item(0)
+    top_pl.name = 'Bearing'
+    for nm, b in (('bottom', bot), ('top', top_pl)):
+        s = Sk(c, comp, plane(c, comp, 'xy', 'top_z'), f'Bearing bore {nm}')
+        s.circle({'x': '0', 'y': '0'}, 'bearing_bore')
+        extrude(comp, s, s.profiles(), 'bearing_h', '+z', OP.CutFeatureOperation, b, f'Bearing bore {nm}')
     s = Sk(c, comp, plane(c, comp, 'xy', 'platform_z'), 'Bearing top holes')
     for w in ({'x': 'bearing_top_hole', 'y': '0'}, {'x': '-bearing_top_hole', 'y': '0'},
               {'x': '0', 'y': 'bearing_top_hole'}, {'x': '0', 'y': '-bearing_top_hole'}):
         s.circle(w, 'peg_d + 0.4 mm')
-    extrude(comp, s, s.profiles(), 'peg_h + 0.5 mm', '-z', OP.CutFeatureOperation, bearing, 'Bearing top holes')
+    extrude(comp, s, s.profiles(), 'peg_h + 0.5 mm', '-z', OP.CutFeatureOperation, top_pl, 'Bearing top holes')
     box('HX711', 'top_in_z - hx_post_h - 1.6 mm', 'x', 'hx_x0', 'hx_x0 + 22 mm', 'y', 'hx_y0', 'hx_y0 + 22 mm', '1.6 mm')
     cyl('Pot', 'inner/2 - pot_wall + wall', {'x': 'pot_x', 'z': 'wall_mid_z'}, 'pot_body_d', 'pot_depth', 'xz', '-y')
     box('USB-C socket', 'usb_face_y + usb_panel_t', 'x', 'usb_x - usb_body_w/2', 'usb_x + usb_body_w/2',
@@ -704,6 +717,7 @@ def checks(c):
     need(v('led_depth') <= v('usb_depth'), 'LED reaches past the floor plate notch')
     need(v('platform_d') / 2 >= v('bearing_sq') * math.sqrt(2) / 2 + 3, "platform doesn't cover the bearing corners")
     need(v('bearing_sq') / 2 < v('base_outer') / 2, 'bearing overhangs the shell')
+    need(v('bearing_bore') > v('collar_od') + 2, 'bearing centre hole too tight around the collar ring')
     need(v('inner/2 - pot_depth') > 37 + 1, 'pot body reaches over the PCB')
     need(v('wall_mid_z - pot_body_d/2') > v('floor_top_z') + 1, 'pot body hits the floor plate')
     need(v('wall_mid_z + pot_body_d/2') < v('top_in_z') - 1, 'pot body hits the top')
@@ -821,10 +835,12 @@ TESTS = [
      'motor boss in the shaft hole, M3 into the ear pilots, collar ring seat'),
     ('test-column-insert', 'Shell', (43.5, 52.3, 19.5, 29.5, 11, 22), 'insert end up (cut on the bed)',
      'M3x5.7 heat-set insert, M3 screw from below'),
-    ('test-bearing-insert', 'Shell', (26, 37, 26, 37, 33, 41), 'upside down, top on the bed',
-     'M3x3 heat-set insert, skin under it (position is still the 72 mm guess)'),
-    ('test-hub', 'Platform', (-9, 9, -9, 9, 40, 53), 'upside down, platform face on the bed',
+    ('test-bearing-insert', 'Shell', (27, 39, 27, 39, 33, 41), 'upside down, top on the bed',
+     'M3x3 heat-set insert, skin under it, bearing bottom plate screw'),
+    ('test-hub', 'Platform', (-9, 9, -9, 9, 40, 54), 'upside down, platform face on the bed',
      'D-bore on the motor shaft'),
+    ('test-drive-pin', 'Platform', (40, 53, -6, 6, 47, 54), 'upside down, platform face on the bed',
+     'drive pin into one of the bearing top plate 4 mm holes'),
 ]
 
 
