@@ -186,7 +186,14 @@ float recentSpread(uint8_t n) {
 int32_t averageRaw(uint8_t n) {
   int64_t sum = 0;
   for (uint8_t i = 0; i < n; i++) {
-    while (!scale.ready()) delay(1);
+    uint32_t t0 = millis();
+    while (!scale.ready()) {
+      delay(1);
+      if (millis() - t0 > 1000) {  // 10 SPS = a reading every 100 ms
+        Serial.println("# HX711 not responding: check VCC, GND, DAT (D2), SCK (D3)");
+        t0 = millis();
+      }
+    }
     sum += scale.read();
   }
   return (int32_t)(sum / n);
@@ -332,7 +339,7 @@ void handleSerial() {
 
 void logSample() {
   static uint8_t lastHist = 255;
-  if (!Serial || histIdx == lastHist || Serial.availableForWrite() < 64) return;
+  if (!Serial || histIdx == lastHist || Serial.availableForWrite() < 48) return;  // SAMD21 USB always reports 63
   lastHist = histIdx;
   Serial.print(millis()); Serial.print(',');
   Serial.print(rawMedian); Serial.print(',');
@@ -350,6 +357,8 @@ void setup() {
   analogReadResolution(12);
   Serial.begin(115200);
   Serial.setTimeout(20);
+  for (uint32_t t0 = millis(); !Serial && millis() - t0 < 2000;) delay(10);  // let a host attach
+  Serial.println("# Spinning Platform V2");
 
   scale.begin(PIN_HX_DOUT, PIN_HX_SCK);
   loadSettings();

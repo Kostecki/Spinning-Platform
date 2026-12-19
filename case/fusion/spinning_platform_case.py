@@ -92,9 +92,14 @@ PARAMS = [
     ('cell_y', '-14.35', 'cell centre line'),
     ('cell_x0', '-38', 'west (fixed) end'),
     ('cell_bot_z', 'pcb_top_z + 5.7 mm', ''),
-    ('cell_hole_d', '5.5', 'M5 clearance (TODO; M4 = 4.5)'),
-    ('cell_hole_end', '5', 'first hole centre from the cell end (TODO)'),
-    ('cell_hole_pitch', '15', 'between the two holes at one end (TODO)'),
+    ('cell_hole_d', '5.5', 'free (east, wire) end: M5 clearance (measured)'),
+    ('cell_hole_d_fixed', '4.5', 'fixed (west) end: M4 clearance (measured)'),
+    ('cell_hole_end', '5', 'first hole centre from the cell end (measured)'),
+    ('cell_hole_pitch', '15', 'between the two holes at one end (measured)'),
+    ('gel_l', '18', 'gel blob over the strain gauges, centred (from photos)'),
+    ('gel_t', '0.9', 'gel above the top and below the bottom face (measured 14.5 across)'),
+    ('wire_t', '1.8', 'gel + wires on the back (-y, USB side) face: arrow face to the back, arrow down (the front face is 1.9 mm from the motor)'),
+    ('gel_margin', '0.5', 'clearance kept around the gel and wires'),
     ('mount_len', 'cell_hole_end + cell_hole_pitch + 5 mm', 'post/pillar length: covers both screws'),
     ('mount_w', 'cell_w - 2 mm', 'post/pillar width (narrower than the cell keeps the PCB cutouts off traces)'),
     # motor 28BYJ-48
@@ -509,11 +514,11 @@ def build_floor(c):
     holes = cell_holes(POST_X, 'west')
     s = Sk(c, comp, bot, 'Cell screws')
     for w in holes:
-        s.circle(w, 'cell_hole_d')
+        s.circle(w, 'cell_hole_d_fixed')
     extrude(comp, s, s.profiles(), 'cell_bot_z - floor_bot_z', '+z', OP.CutFeatureOperation, body, 'Cell screws')
     s = Sk(c, comp, bot, 'Cell screw heads')
     for w in holes:
-        s.circle(w, 'cell_hole_d + 4.5 mm')
+        s.circle(w, 'cell_hole_d_fixed + 4.5 mm')
     extrude(comp, s, s.profiles(), '3 mm', '+z', OP.CutFeatureOperation, body, 'Cell screw heads')
 
     # opening for the foot plate's pillar, and the notch over the USB-C socket
@@ -668,6 +673,14 @@ def build_reference(c):
     extrude(comp, s, s.profiles(), 'pcb_t', '+z', OP.CutFeatureOperation, pcb, 'PCB cutouts')
 
     box('Load cell', 'cell_bot_z', 'x', 'cell_x0', 'cell_x0 + cell_l', 'y', 'cell_y - cell_w/2', 'cell_y + cell_w/2', 'cell_h')
+    # gel over the strain gauges (top + bottom) and the wires along the back (-y) face to the east end,
+    # each grown by gel_margin so anything that clears them clears the moving middle of the cell
+    gx = ('cell_x0 + cell_l/2 - gel_l/2', 'cell_x0 + cell_l/2 + gel_l/2')
+    cy = ('cell_y - cell_w/2', 'cell_y + cell_w/2')
+    box('Cell gel top', 'cell_bot_z + cell_h', 'x', *gx, 'y', *cy, 'gel_t + gel_margin')
+    box('Cell gel bottom', 'cell_bot_z', 'x', *gx, 'y', *cy, 'gel_t + gel_margin', d='-z')
+    box('Cell wires', 'cell_bot_z', 'x', gx[0], 'cell_x0 + cell_l', 'y', 'cell_y - cell_w/2 - wire_t - gel_margin',
+        'cell_y - cell_w/2', 'cell_h')
     box('21700 holder', 'pcb_top_z', 'x', '-43 mm', '40 mm', 'y', '-48.5 mm', '-23.5 mm', 'batt_h')
     cyl('Motor', 'top_in_z - motor_body_h', {'x': '0', 'y': 'motor_off'}, 'motor_body_d', 'motor_body_h')
     # bearing: bottom plate square to the case, top plate turned 45° (each half the thickness)
