@@ -167,8 +167,12 @@
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "M"
 				(at 2.54 0 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -177,6 +181,8 @@
 			)
 			(property "Value" "TP4056_Charger_V2"
 				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -185,30 +191,36 @@
 			)
 			(property "Footprint" "main-board:TP4056_Charger_V2"
 				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
-				(hide yes)
 			)
-			(property "Datasheet" "~"
+			(property "Datasheet" ""
 				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
-				(hide yes)
 			)
 			(property "Description" "Plug-in tp4056-charger V2 module (TP4056 + XB5353A). GND is after protection; B- is the raw cell negative. Never join them."
 				(at 0 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
-				(hide yes)
 			)
 			(symbol "TP4056_Charger_V2_0_1"
 				(rectangle
@@ -333,6 +345,7 @@
 					)
 				)
 			)
+			(embedded_fonts no)
 		)
 		(symbol "Device:Battery_Cell"
 			(pin_numbers
@@ -1355,54 +1368,66 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "main-board:Pololu_U3V16F5"
+		(symbol "main-board:WeAct_MT3608"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "U"
 				(at 2.54 0 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Value" "Pololu_U3V16F5"
+			(property "Value" "WeAct_MT3608"
 				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
 			)
-			(property "Footprint" "main-board:Pololu_U3V16Fx"
+			(property "Footprint" "main-board:WeAct_MT3608"
 				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
-				(hide yes)
 			)
-			(property "Datasheet" "~"
+			(property "Datasheet" ""
 				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
-				(hide yes)
 			)
-			(property "Description" "Pololu 5 V step-up regulator U3V16F5 (#4941), 2.7 V start, 1.6 A typ input"
+			(property "Description" "WeAct MT3608 boost module, set to 5 V (A/B bridges open)"
 				(at 0 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
-				(hide yes)
 			)
-			(symbol "Pololu_U3V16F5_0_1"
+			(symbol "WeAct_MT3608_0_1"
 				(rectangle
 					(start -5.08 3.81)
 					(end 5.08 -3.81)
@@ -1415,7 +1440,7 @@
 					)
 				)
 			)
-			(symbol "Pololu_U3V16F5_1_1"
+			(symbol "WeAct_MT3608_1_1"
 				(pin power_in line
 					(at -7.62 1.27 0)
 					(length 2.54)
@@ -1471,6 +1496,7 @@
 					)
 				)
 			)
+			(embedded_fonts no)
 		)
 		(symbol "Device:C"
 			(pin_numbers
@@ -1631,8 +1657,12 @@
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "U"
 				(at 2.54 0 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1641,6 +1671,8 @@
 			)
 			(property "Value" "Seeed_XIAO"
 				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
@@ -1649,30 +1681,36 @@
 			)
 			(property "Footprint" "main-board:Seeed_XIAO_Socketed"
 				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
-				(hide yes)
 			)
-			(property "Datasheet" "~"
+			(property "Datasheet" ""
 				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
-				(hide yes)
 			)
 			(property "Description" "Seeed Studio XIAO (SAMD21 / RP2040), socketed"
 				(at 0 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
 				)
-				(hide yes)
 			)
 			(symbol "Seeed_XIAO_0_1"
 				(rectangle
@@ -1941,6 +1979,7 @@
 					)
 				)
 			)
+			(embedded_fonts no)
 		)
 		(symbol "Connector_Generic:Conn_01x03"
 			(pin_names
@@ -4061,7 +4100,7 @@
 		)
 	)
 	(symbol
-		(lib_id "main-board:Pololu_U3V16F5")
+		(lib_id "main-board:WeAct_MT3608")
 		(at 177.8 60.96 0)
 		(unit 1)
 		(body_style 1)
@@ -4113,7 +4152,7 @@
 				)
 			)
 		)
-		(property "Description" "Pololu 5 V step-up regulator U3V16F5 (#4941), 2.7 V start, 1.6 A typ input"
+		(property "Description" "WeAct MT3608 boost module, set to 5 V (A/B bridges open)"
 			(at 177.8 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -4325,7 +4364,7 @@
 				)
 			)
 		)
-		(property "Value" "XIAO RP2040"
+		(property "Value" "XIAO SAMD21"
 			(at 81.28 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6266,7 +6305,7 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
@@ -6339,7 +6378,7 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
@@ -6412,7 +6451,7 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
@@ -6485,7 +6524,7 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
