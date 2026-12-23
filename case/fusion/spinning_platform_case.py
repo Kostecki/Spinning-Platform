@@ -24,7 +24,7 @@ Assembly:
  1. Shell: motor ears → top (M3 thread-forming from below), HX711 → its posts,
     pot → front wall from inside (shoulder against the wall), nut on the outside.
  2. Floor plate: cell fixed end → post (screws from under the floor), PCB → standoffs.
- 2b. M3x6 from under the floor through the H1 standoff + PCB, nut on top of the PCB.
+ 2b. M3x8 from under the floor through the H1 standoff + PCB, nut on top of the PCB.
  3. Wire up, slide floor + PCB into the shell, 3× M3 from under the floor through
     standoffs + PCB into the heat-set inserts in the shell's columns.
  4. Foot plate: USB-C → back panel; pillar up through the floor/PCB cutouts, 2 screws from
